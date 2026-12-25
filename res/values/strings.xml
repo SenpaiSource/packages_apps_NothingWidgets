@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nothing Widgets</string>
+    <string name="widget_away_time_2x2">Away Time (2×2)</string>
+    <string name="widget_away_time_4x2">Away Time (4×2)</string>
+    <string name="widget_collector_2x2">Collectors (2×2)</string>
+    <string name="widget_collector_4x2">Collectors (4×2)</string>
+    <string name="widget_glyph_timer_2x2">Glyph Timer (2×2)</string>
+    <string name="widget_glyph_timer_2x1">Glyph Timer (2×1)</string>
+    <string name="widget_analog_clock">Analog Clock</string>
+    <string name="widget_digital_clock">Digital &amp; World Clock</string>
+    <string name="widget_quick_look">Quick Look</string>
+    <string name="widget_screen_time">Screen Time</string>
+    <string name="widget_pedometer">Pedometer</string>
+    <string name="widget_compass">Compass</string>
+    <string name="widget_battery">Battery</string>
+    <string name="widget_countdown">Countdown</string>
+    <string name="widget_photo">Photo</string>
+    <string name="widget_media">Media Player</string>
+</resources>

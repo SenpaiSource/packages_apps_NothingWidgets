@@ -1,0 +1,35 @@
+//
+// Copyright (C) 2026 Lunaris CLO
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "NothingWidgets",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    kotlincflags: ["-Xjvm-default=all"],
+    optimize: {
+        enabled: false,
+    },
+    required: [
+        "privapp-permissions-com.nothing.widgets.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-com.nothing.widgets.xml",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "privapp-permissions-com.nothing.widgets.xml",
+    filename_from_src: true,
+}

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.nothing.widgets">
+
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+
+    <application
+        android:name=".NothingWidgetsApp"
+        android:icon="@drawable/ic_launcher_nothing_widgets"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NothingWidgets">
+
+        <!-- Launcher hub for Lucent / Dark / Light widget theme switching -->
+        <activity
+            android:name=".ui.WidgetSettingsActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.AwayTimeSettingsActivity" android:exported="true" />
+        <activity android:name=".ui.CollectorConfigActivity" android:exported="true" />
+        <activity android:name=".ui.GlyphTimerActivity" android:exported="true" />
+        <activity android:name=".ui.CountdownConfigActivity" android:exported="true" />
+        <activity android:name=".ui.PhotoConfigActivity" android:exported="true" />
+        <activity android:name=".ui.PedometerConfigActivity" android:exported="true" />
+
+        <service
+            android:name=".service.GlyphTimerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".service.MediaTrackerService"
+            android:exported="true"
+            android:label="@string/widget_media"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Away Time -->
+        <receiver android:name=".widgets.AwayTimeWidget2x2Provider" android:exported="true" android:label="@string/widget_away_time_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_2x2" />
+        </receiver>
+        <receiver android:name=".widgets.AwayTimeWidget4x2Provider" android:exported="true" android:label="@string/widget_away_time_4x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_4x2" />
+        </receiver>
+
+        <!-- Collectors -->
+        <receiver android:name=".widgets.CollectorWidget2x2Provider" android:exported="true" android:label="@string/widget_collector_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_2x2" />
+        </receiver>
+        <receiver android:name=".widgets.CollectorWidget4x2Provider" android:exported="true" android:label="@string/widget_collector_4x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_4x2" />
+        </receiver>
+
+        <!-- Glyph Timer -->
+        <receiver android:name=".widgets.GlyphTimerWidget2x2Provider" android:exported="true" android:label="@string/widget_glyph_timer_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_2x2" />
+        </receiver>
+        <receiver android:name=".widgets.GlyphTimerWidget2x1Provider" android:exported="true" android:label="@string/widget_glyph_timer_2x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_2x1" />
+        </receiver>
+
+        <!-- Clocks, Quick Look, Screen Time, Pedometer, Compass, Battery, Countdown, Photo, Media -->
+        <receiver android:name=".widgets.AnalogClockWidgetProvider" android:exported="true" android:label="@string/widget_analog_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_analog_clock" />
+        </receiver>
+        <receiver android:name=".widgets.DigitalClockWidgetProvider" android:exported="true" android:label="@string/widget_digital_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_digital_clock" />
+        </receiver>
+        <receiver android:name=".widgets.QuickLookWidgetProvider" android:exported="true" android:label="@string/widget_quick_look">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_quick_look" />
+        </receiver>
+        <receiver android:name=".widgets.ScreenTimeWidgetProvider" android:exported="true" android:label="@string/widget_screen_time">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_screen_time" />
+        </receiver>
+        <receiver android:name=".widgets.PedometerWidgetProvider" android:exported="true" android:label="@string/widget_pedometer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pedometer" />
+        </receiver>
+        <receiver android:name=".widgets.CompassWidgetProvider" android:exported="true" android:label="@string/widget_compass">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_compass" />
+        </receiver>
+        <receiver android:name=".widgets.BatteryWidgetProvider" android:exported="true" android:label="@string/widget_battery">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_battery" />
+        </receiver>
+        <receiver android:name=".widgets.CountdownWidgetProvider" android:exported="true" android:label="@string/widget_countdown">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_countdown" />
+        </receiver>
+        <receiver android:name=".widgets.PhotoWidgetProvider" android:exported="true" android:label="@string/widget_photo">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_photo" />
+        </receiver>
+        <receiver android:name=".widgets.MediaWidgetProvider" android:exported="true" android:label="@string/widget_media">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_media" />
+        </receiver>
+    </application>
+</manifest>

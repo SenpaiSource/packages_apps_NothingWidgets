@@ -1,0 +1,78 @@
+/*
+ * Copyright (C) 2026 Lunaris CLO
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.nothing.widgets.widgets
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Paint
+import android.graphics.RectF
+import com.nothing.widgets.service.GlyphTimerService
+import com.nothing.widgets.theme.NothingFonts
+import com.nothing.widgets.theme.NothingTheme
+import com.nothing.widgets.ui.GlyphTimerActivity
+import com.nothing.widgets.util.AppIntentResolver
+import kotlin.math.min
+
+/**
+ * 1:1 compact 2x1 Glyph Timer pill widget.
+ */
+class GlyphTimerWidget2x1Provider : BaseNothingWidgetProvider() {
+    override val defaultWidthDp = 170
+    override val defaultHeightDp = 82
+
+    override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
+        val palette = NothingTheme.resolve(context, appWidgetId)
+        val state = GlyphTimerService.state
+        val total = GlyphTimerService.totalMillis.coerceAtLeast(1000L)
+        val remaining = GlyphTimerService.currentRemainingMillis()
+        val click = AppIntentResolver.pendingActivity(
+            context,
+            2400 + appWidgetId,
+            Intent(context, GlyphTimerActivity::class.java),
+        )
+
+        renderToRemoteViews(context, mgr, appWidgetId, click) { canvas, w, h ->
+            val minSide = min(w, h).toFloat()
+            val radius = h * 0.48f
+            NothingTheme.drawCardBackground(canvas, RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, palette)
+
+            val pad = h * 0.22f
+            val dotR = h * 0.13f
+            val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                color = when (state) {
+                    GlyphTimerService.STATE_RUNNING -> palette.accentYellow
+                    GlyphTimerService.STATE_ENDED -> palette.accentRed
+                    else -> palette.textSecondary
+                }
+            }
+            canvas.drawCircle(pad + dotR, h / 2f, dotR, dotPaint)
+
+            val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.textPrimary
+                typeface = NothingFonts.geistMono(context)
+                textSize = h * 0.36f
+            }
+            val fm = timePaint.fontMetrics
+            val baseY = h / 2f - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(GlyphTimerService.formatTime(remaining), pad + dotR * 2.8f, baseY, timePaint)
+
+            // Progress bar along bottom edge
+            val frac = (remaining.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+            val barLeft = pad + dotR * 2.8f
+            val barRight = w - pad
+            val barY = h - h * 0.16f
+            val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                strokeWidth = (minSide * 0.045f).coerceAtLeast(3f)
+                strokeCap = Paint.Cap.ROUND
+            }
+            barPaint.color = palette.containerTertiary
+            canvas.drawLine(barLeft, barY, barRight, barY, barPaint)
+            barPaint.color = if (state == GlyphTimerService.STATE_ENDED) palette.accentRed else palette.accentYellow
+            canvas.drawLine(barLeft, barY, barLeft + (barRight - barLeft) * frac, barY, barPaint)
+        }
+    }
+}
