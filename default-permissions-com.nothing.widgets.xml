@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exceptions>
+    <exception package="com.nothing.widgets">
+        <permission name="android.permission.READ_CALENDAR" fixed="false" />
+        <permission name="android.permission.ACTIVITY_RECOGNITION" fixed="false" />
+        <permission name="android.permission.BLUETOOTH_CONNECT" fixed="false" />
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+    </exception>
+</exceptions>

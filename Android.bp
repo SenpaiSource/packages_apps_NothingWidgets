@@ -23,6 +23,7 @@ android_app {
     },
     required: [
         "privapp-permissions-com.nothing.widgets.xml",
+        "default-permissions-com.nothing.widgets.xml",
     ],
 }
 
@@ -31,5 +32,13 @@ prebuilt_etc {
     system_ext_specific: true,
     sub_dir: "permissions",
     src: "privapp-permissions-com.nothing.widgets.xml",
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-com.nothing.widgets.xml",
+    system_ext_specific: true,
+    sub_dir: "default-permissions",
+    src: "default-permissions-com.nothing.widgets.xml",
     filename_from_src: true,
 }
