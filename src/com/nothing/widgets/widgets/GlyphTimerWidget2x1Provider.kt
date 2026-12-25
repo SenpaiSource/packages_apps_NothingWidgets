@@ -36,11 +36,13 @@ class GlyphTimerWidget2x1Provider : BaseNothingWidgetProvider() {
 
         renderToRemoteViews(context, mgr, appWidgetId, click) { canvas, w, h ->
             val minSide = min(w, h).toFloat()
-            val radius = h * 0.48f
+            val radius = min(h * 0.48f, minSide * 0.46f)
             NothingTheme.drawCardBackground(canvas, RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, palette)
 
-            val pad = h * 0.22f
-            val dotR = h * 0.13f
+            val padH = minSide * 0.24f
+            val dotR = minSide * 0.09f
+            val dotCx = padH + dotR
+            val dotCy = h * 0.44f
             val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.FILL
                 color = when (state) {
@@ -49,31 +51,31 @@ class GlyphTimerWidget2x1Provider : BaseNothingWidgetProvider() {
                     else -> palette.textSecondary
                 }
             }
-            canvas.drawCircle(pad + dotR, h / 2f, dotR, dotPaint)
+            canvas.drawCircle(dotCx, dotCy, dotR, dotPaint)
 
             val timeText = GlyphTimerService.formatTime(remaining)
-            val textX = pad + dotR * 2.8f
-            val maxTextW = (w - textX - pad).coerceAtLeast(30f)
+            val textX = dotCx + dotR * 2.2f
+            val maxTextW = (w - textX - padH).coerceAtLeast(30f)
             val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.textPrimary
                 typeface = NothingFonts.geistMono(context)
-                textSize = h * 0.36f
+                textSize = minSide * 0.31f
             }
             val measured = timePaint.measureText(timeText)
             if (measured > maxTextW && measured > 0f) {
                 timePaint.textSize *= maxTextW / measured
             }
             val fm = timePaint.fontMetrics
-            val baseY = h / 2f - (fm.ascent + fm.descent) / 2f
+            val baseY = dotCy - (fm.ascent + fm.descent) / 2f
             canvas.drawText(timeText, textX, baseY, timePaint)
 
-            // Progress bar along bottom edge
+            // Progress bar aligned cleanly across bottom width
             val frac = (remaining.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-            val barLeft = pad + dotR * 2.8f
-            val barRight = w - pad
-            val barY = h - h * 0.16f
+            val barLeft = padH
+            val barRight = w - padH
+            val barY = h - minSide * 0.19f
             val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeWidth = (minSide * 0.045f).coerceAtLeast(3f)
+                strokeWidth = (minSide * 0.036f).coerceAtLeast(3f)
                 strokeCap = Paint.Cap.ROUND
             }
             barPaint.color = palette.containerTertiary
