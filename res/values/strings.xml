@@ -1,20 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Nothing Widgets</string>
+
+    <!-- Away Time -->
+    <string name="widget_away_time_1x1">Away Time (1×1)</string>
+    <string name="widget_away_time_2x1">Away Time (2×1)</string>
     <string name="widget_away_time_2x2">Away Time (2×2)</string>
     <string name="widget_away_time_4x2">Away Time (4×2)</string>
+
+    <!-- Collectors -->
     <string name="widget_collector_2x2">Collectors (2×2)</string>
+    <string name="widget_collector_circle_2x2">Collectors Circle (2×2)</string>
+    <string name="widget_collector_outline_2x2">Collectors Outline (2×2)</string>
     <string name="widget_collector_4x2">Collectors (4×2)</string>
-    <string name="widget_glyph_timer_2x2">Glyph Timer (2×2)</string>
+
+    <!-- Glyph Timer -->
+    <string name="widget_glyph_timer_1x1">Glyph Timer (1×1)</string>
     <string name="widget_glyph_timer_2x1">Glyph Timer (2×1)</string>
+    <string name="widget_glyph_timer_2x2">Glyph Timer (2×2)</string>
+
+    <!-- Clocks & Date -->
     <string name="widget_analog_clock">Analog Clock</string>
     <string name="widget_digital_clock">Digital &amp; World Clock</string>
+    <string name="widget_world_clock">World Clock</string>
+    <string name="widget_date">Date</string>
+
+    <!-- Quick Look -->
     <string name="widget_quick_look">Quick Look</string>
+    <string name="widget_quick_look_card">Quick Look Card (2×2)</string>
+
+    <!-- Screen Time -->
     <string name="widget_screen_time">Screen Time</string>
+    <string name="widget_screen_time_duration">Screen Time Duration (2×1)</string>
+    <string name="widget_screen_time_expression">Screen Time Face (1×1)</string>
+    <string name="widget_screen_time_shape">Screen Time Usage (2×1)</string>
+
+    <!-- Pedometer -->
     <string name="widget_pedometer">Pedometer</string>
+    <string name="widget_pedometer_daily">Pedometer Steps (2×1)</string>
+    <string name="widget_pedometer_progress">Pedometer Progress (2×1)</string>
+    <string name="widget_pedometer_weekly">Pedometer Streak (2×1)</string>
+
+    <!-- Compass & Battery -->
     <string name="widget_compass">Compass</string>
+    <string name="widget_compass_small">Compass (1×1)</string>
     <string name="widget_battery">Battery</string>
+    <string name="widget_battery_small">Battery (1×1)</string>
+
+    <!-- Countdown, Photo, Media -->
     <string name="widget_countdown">Countdown</string>
     <string name="widget_photo">Photo</string>
+    <string name="widget_photo_circle">Photo Circle (2×2)</string>
     <string name="widget_media">Media Player</string>
+
+    <!-- Breathing Break -->
+    <string name="widget_breath_calm">Breathing · Calm</string>
+    <string name="widget_breath_focus">Breathing · Focus</string>
+    <string name="widget_breath_relax">Breathing · Relax</string>
+
+    <!-- Scene Music -->
+    <string name="widget_scene_music_calm">Scene Music · Calm</string>
+    <string name="widget_scene_music_focus">Scene Music · Focus</string>
+    <string name="widget_scene_music_sleep">Scene Music · Sleep</string>
+
+    <!-- Weather -->
+    <string name="widget_weather_sunset">Sunrise &amp; Sunset (2×1)</string>
+    <string name="widget_weather_aqi">Air Quality (2×1)</string>
+    <string name="widget_weather_combo_1x1">Weather Conditions (1×1)</string>
+    <string name="widget_weather_circle">Weather Circle (2×2)</string>
+    <string name="widget_weather_combo">Weather Combo (2×2)</string>
+    <string name="widget_weather_square">Weather Square (2×2)</string>
+    <string name="widget_weather_forecast">Weather Forecast (4×2)</string>
+
+    <!-- Quick Settings -->
+    <string name="widget_qs_small">Quick Settings (1×1)</string>
+    <string name="widget_qs_medium">Quick Settings (2×1)</string>
+    <string name="widget_qs_large">Quick Settings (2×2)</string>
 </resources>

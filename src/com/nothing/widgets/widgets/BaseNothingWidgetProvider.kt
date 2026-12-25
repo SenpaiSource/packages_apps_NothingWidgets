@@ -23,6 +23,36 @@ abstract class BaseNothingWidgetProvider : AppWidgetProvider() {
     protected open val defaultWidthDp: Int = 110
     protected open val defaultHeightDp: Int = 110
 
+    protected data class PreviewSink(
+        val width: Int,
+        val height: Int,
+        var bitmap: Bitmap? = null,
+    )
+
+    fun previewAspect(): Float = defaultWidthDp.toFloat() / defaultHeightDp.toFloat().coerceAtLeast(1f)
+
+    fun capturePreviewBitmap(
+        context: Context,
+        appWidgetId: Int,
+        widthPx: Int,
+        heightPx: Int,
+    ): Bitmap? {
+        val sink = PreviewSink(widthPx.coerceAtLeast(80), heightPx.coerceAtLeast(80))
+        previewSink.set(sink)
+        return try {
+            updateWidget(context, AppWidgetManager.getInstance(context), appWidgetId)
+            sink.bitmap
+        } finally {
+            previewSink.remove()
+        }
+    }
+
+    protected fun currentPreviewSink(): PreviewSink? = previewSink.get()
+
+    companion object {
+        private val previewSink = ThreadLocal<PreviewSink?>()
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -133,6 +163,14 @@ abstract class BaseNothingWidgetProvider : AppWidgetProvider() {
         clickPendingIntent: PendingIntent?,
         draw: (Canvas, Int, Int) -> Unit,
     ) {
+        val sink = previewSink.get()
+        if (sink != null) {
+            val bitmap = Bitmap.createBitmap(sink.width, sink.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            draw(canvas, sink.width, sink.height)
+            sink.bitmap = bitmap
+            return
+        }
         updateWithSizedRemoteViews(context, mgr, appWidgetId) { w, h ->
             val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)

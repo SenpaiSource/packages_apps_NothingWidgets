@@ -7,24 +7,22 @@ package com.nothing.widgets.ui
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.widget.Button
+import android.text.Editable
+import android.text.TextWatcher
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import com.nothing.widgets.NothingWidgetsApp
 import com.nothing.widgets.theme.NothingFonts
-import com.nothing.widgets.theme.NothingTheme
 import com.nothing.widgets.util.WidgetPrefs
+import com.nothing.widgets.widgets.CollectorWidget2x2Provider
 
 class CollectorConfigActivity : Activity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var countLabel: TextView
     private lateinit var titleInput: EditText
+    private var previewRefresh: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,103 +30,82 @@ class CollectorConfigActivity : Activity() {
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         }
-
-        val dark = NothingTheme.isSystemDark(this)
-        val bg = if (dark) 0xFF101113.toInt() else 0xFFF5F6F8.toInt()
-        val cardBg = if (dark) 0xFF1C1D21.toInt() else Color.WHITE
-        val ink = if (dark) 0xFFF2F2F2.toInt() else 0xFF1C1C1C.toInt()
+        val providerClass = WidgetConfigChrome.resolveProviderClass(
+            this,
+            appWidgetId,
+            CollectorWidget2x2Provider::class.java.name,
+        )
         val d = resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
-            setPadding(dp(20), dp(44), dp(20), dp(28))
-        }
-        root.addView(TextView(this).apply {
-            text = "COLLECTORS"
-            typeface = NothingFonts.nDot55(this@CollectorConfigActivity)
-            textSize = 24f
-            setTextColor(ink)
-        })
-
-        countLabel = TextView(this).apply {
-            text = "${WidgetPrefs.getCollectorUris(this@CollectorConfigActivity, appWidgetId).size} items selected"
-            textSize = 14f
-            setTextColor(ink)
-            setPadding(0, dp(8), 0, dp(16))
-        }
-        root.addView(countLabel)
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = GradientDrawable().apply {
-                setColor(cardBg)
-                cornerRadius = dp(20).toFloat()
+        WidgetConfigChrome.scaffoldWithPreview(
+            activity = this,
+            title = "Collectors",
+            primaryLabel = "Done",
+            previewProviderClass = providerClass,
+            appWidgetId = appWidgetId,
+            onPrimary = {
+                WidgetPrefs.setCollectorLabel(this, appWidgetId, titleInput.text.toString().ifBlank { "COLLECTOR" })
+                WidgetConfigChrome.finishOk(this, appWidgetId)
+            },
+        ) { root, p, refreshPreview ->
+            previewRefresh = refreshPreview
+            countLabel = TextView(this).apply {
+                text = "${WidgetPrefs.getCollectorUris(this@CollectorConfigActivity, appWidgetId).size} items selected"
+                typeface = NothingFonts.geistMono(this@CollectorConfigActivity)
+                textSize = 12f
+                setTextColor(p.subInk)
+                setPadding(dp(6), 0, dp(6), dp(8))
             }
-        }
-        titleInput = EditText(this).apply {
-            hint = "Collection name"
-            setText(WidgetPrefs.getCollectorLabel(this@CollectorConfigActivity, appWidgetId))
-            setTextColor(ink)
-        }
-        card.addView(titleInput)
+            root.addView(countLabel)
 
-        val currentStyle = WidgetPrefs.getCollectorStyle(this, appWidgetId)
-        val group = RadioGroup(this)
-        listOf("rect" to "Rectangle", "circle" to "Circle", "outline" to "Outline (Dashed)").forEachIndexed { idx, (key, label) ->
-            group.addView(RadioButton(this).apply {
-                id = 300 + idx
-                text = label
-                setTextColor(ink)
-                isChecked = key == currentStyle
-                tag = key
-            })
-        }
-        group.setOnCheckedChangeListener { rg, id ->
-            val key = rg.findViewById<RadioButton>(id)?.tag as? String ?: return@setOnCheckedChangeListener
-            WidgetPrefs.setCollectorStyle(this, appWidgetId, key)
-            NothingWidgetsApp.refreshAllWidgets(this)
-        }
-        card.addView(group)
-        root.addView(card)
-
-        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
-
-        root.addView(Button(this).apply {
-            text = "Pick Photos / Stickers"
-            isAllCaps = false
-            setOnClickListener {
-                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                }
-                startActivityForResult(pick, REQ_PICK)
+            val card = WidgetConfigChrome.card(this, p)
+            titleInput = WidgetConfigChrome.textField(
+                this,
+                p,
+                "Collection name",
+                WidgetPrefs.getCollectorLabel(this, appWidgetId),
+            ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(12) }
+                addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                    override fun afterTextChanged(s: Editable?) {
+                        WidgetPrefs.setCollectorLabel(this@CollectorConfigActivity, appWidgetId, s?.toString().orEmpty().ifBlank { "COLLECTOR" })
+                        refreshPreview()
+                    }
+                })
             }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(16) }
-        })
+            card.addView(titleInput)
+            card.addView(
+                WidgetConfigChrome.segmentedRow(
+                    activity = this,
+                    p = p,
+                    options = listOf("rect" to "Rect", "circle" to "Circle", "outline" to "Outline"),
+                    initialKey = WidgetPrefs.getCollectorStyle(this, appWidgetId),
+                ) { key ->
+                    WidgetPrefs.setCollectorStyle(this, appWidgetId, key)
+                    refreshPreview()
+                    NothingWidgetsApp.refreshAllWidgets(this)
+                },
+            )
+            card.addView(
+                WidgetConfigChrome.secondaryPill(this, p, "Pick photos / stickers") {
+                    val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    startActivityForResult(pick, REQ_PICK)
+                },
+            )
+            root.addView(card)
 
-        root.addView(Button(this).apply {
-            text = "Done"
-            isAllCaps = false
-            setOnClickListener {
-                WidgetPrefs.setCollectorLabel(this@CollectorConfigActivity, appWidgetId, titleInput.text.toString().ifBlank { "COLLECTOR" })
-                NothingWidgetsApp.refreshAllWidgets(this@CollectorConfigActivity)
-                setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-                finish()
-            }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) }
-        })
-
-        setContentView(root)
+            WidgetSettingsActivity.addThemeCard(this, root, appWidgetId, onStyleChanged = refreshPreview)
+        }
     }
 
     @Deprecated("Uses standard activity result without ActivityResultContracts dependency")
@@ -151,6 +128,7 @@ class CollectorConfigActivity : Activity() {
         if (uris.isNotEmpty()) {
             WidgetPrefs.setCollectorUris(this, appWidgetId, uris)
             countLabel.text = "${uris.size} items selected"
+            previewRefresh?.invoke()
             NothingWidgetsApp.refreshAllWidgets(this)
         }
     }

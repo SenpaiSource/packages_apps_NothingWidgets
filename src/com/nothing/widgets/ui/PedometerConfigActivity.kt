@@ -14,14 +14,14 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
-import android.widget.Button
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.nothing.widgets.NothingWidgetsApp
-import com.nothing.widgets.theme.NothingFonts
-import com.nothing.widgets.theme.NothingTheme
 import com.nothing.widgets.util.WidgetPrefs
+import com.nothing.widgets.widgets.PedometerWidgetProvider
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,45 +38,52 @@ class PedometerConfigActivity : Activity() {
         } else {
             sampleStepCounter()
         }
+        lateinit var goalInput: EditText
 
-        val dark = NothingTheme.isSystemDark(this)
-        val bg = if (dark) 0xFF101113.toInt() else 0xFFF5F6F8.toInt()
-        val ink = if (dark) 0xFFF2F2F2.toInt() else 0xFF1C1C1C.toInt()
-        val d = resources.displayMetrics.density
-        fun dp(v: Int) = (v * d).toInt()
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
-            setPadding(dp(20), dp(44), dp(20), dp(28))
-        }
-        root.addView(TextView(this).apply {
-            text = "PEDOMETER"
-            typeface = NothingFonts.nDot55(this@PedometerConfigActivity)
-            textSize = 24f
-            setTextColor(ink)
-        })
-        val goalInput = EditText(this).apply {
-            hint = "Daily step goal"
-            setText(WidgetPrefs.getStepGoal(this@PedometerConfigActivity).toString())
-            setTextColor(ink)
-        }
-        root.addView(goalInput)
-        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
-        root.addView(Button(this).apply {
-            text = "Save Goal"
-            isAllCaps = false
-            setOnClickListener {
+        WidgetConfigChrome.scaffoldWithPreview(
+            activity = this,
+            title = "Pedometer",
+            subtitle = "Today ${"%,d".format(WidgetPrefs.getTodaySteps(this))} steps",
+            primaryLabel = "Save Goal",
+            previewProviderClass = PedometerWidgetProvider::class.java.name,
+            appWidgetId = appWidgetId,
+            onPrimary = {
                 val g = goalInput.text.toString().toIntOrNull() ?: 6000
-                WidgetPrefs.setStepGoal(this@PedometerConfigActivity, g)
-                NothingWidgetsApp.refreshAllWidgets(this@PedometerConfigActivity)
-                if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                    setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-                }
-                finish()
+                WidgetPrefs.setStepGoal(this, g)
+                WidgetConfigChrome.finishOk(this, appWidgetId)
+            },
+        ) { root, p, refreshPreview ->
+            root.addView(WidgetConfigChrome.sectionLabel(this, p, "Daily step goal", topDp = 0))
+            val card = WidgetConfigChrome.card(this, p)
+            goalInput = WidgetConfigChrome.textField(
+                this,
+                p,
+                "6000",
+                WidgetPrefs.getStepGoal(this).toString(),
+                mono = true,
+            ).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                    override fun afterTextChanged(s: Editable?) {
+                        val g = s?.toString()?.toIntOrNull() ?: return
+                        if (g > 0) {
+                            WidgetPrefs.setStepGoal(this@PedometerConfigActivity, g)
+                            refreshPreview()
+                        }
+                    }
+                })
             }
-        })
-        setContentView(root)
+            card.addView(goalInput)
+            root.addView(card)
+
+            WidgetSettingsActivity.addThemeCard(this, root, appWidgetId, onStyleChanged = refreshPreview)
+        }
     }
 
     override fun onRequestPermissionsResult(

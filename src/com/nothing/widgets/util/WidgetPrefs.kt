@@ -251,4 +251,20 @@ object WidgetPrefs {
     fun setCompassDegrees(context: Context, deg: Float) {
         prefs(context).edit().putFloat(KEY_COMPASS_DEGREES, ((deg % 360f) + 360f) % 360f).apply()
     }
+
+    // Quick Settings widget tile binding
+    fun getQsTileType(context: Context, appWidgetId: Int): String =
+        prefs(context).getString("qs_tile_$appWidgetId", "torch") ?: "torch"
+
+    fun setQsTileType(context: Context, appWidgetId: Int, typeId: String) {
+        prefs(context).edit().putString("qs_tile_$appWidgetId", typeId).apply()
+    }
+
+    // Weather 1x1 selected metric (temp | status | precip | humidity | wind | uv)
+    fun getWeatherMetric(context: Context, appWidgetId: Int): String =
+        prefs(context).getString("weather_metric_$appWidgetId", "temp") ?: "temp"
+
+    fun setWeatherMetric(context: Context, appWidgetId: Int, metric: String) {
+        prefs(context).edit().putString("weather_metric_$appWidgetId", metric).apply()
+    }
 }

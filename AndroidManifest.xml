@@ -11,6 +11,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
+    <uses-permission android:name="android.permission.STATUS_BAR" />
 
     <application
         android:name=".NothingWidgetsApp"
@@ -31,9 +42,17 @@
         <activity android:name=".ui.CountdownConfigActivity" android:exported="true" />
         <activity android:name=".ui.PhotoConfigActivity" android:exported="true" />
         <activity android:name=".ui.PedometerConfigActivity" android:exported="true" />
+        <activity android:name=".ui.BreathingActivity" android:exported="true" />
+        <activity android:name=".ui.QsWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".ui.WeatherWidgetConfigActivity" android:exported="true" />
 
         <service
             android:name=".service.GlyphTimerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".service.AmbientSoundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
@@ -47,7 +66,15 @@
             </intent-filter>
         </service>
 
-        <!-- Away Time -->
+        <!-- Away Time (1x1, 2x1, 2x2, 4x2) -->
+        <receiver android:name=".widgets.AwayTimeWidget1x1Provider" android:exported="true" android:label="@string/widget_away_time_1x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_1x1" />
+        </receiver>
+        <receiver android:name=".widgets.AwayTimeWidget2x1Provider" android:exported="true" android:label="@string/widget_away_time_2x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_2x1" />
+        </receiver>
         <receiver android:name=".widgets.AwayTimeWidget2x2Provider" android:exported="true" android:label="@string/widget_away_time_2x2">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_2x2" />
@@ -57,27 +84,39 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_away_time_4x2" />
         </receiver>
 
-        <!-- Collectors -->
+        <!-- Collectors (2x2 rect, circle, outline, 4x2) -->
         <receiver android:name=".widgets.CollectorWidget2x2Provider" android:exported="true" android:label="@string/widget_collector_2x2">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_2x2" />
+        </receiver>
+        <receiver android:name=".widgets.CollectorCircleWidget2x2Provider" android:exported="true" android:label="@string/widget_collector_circle_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_circle_2x2" />
+        </receiver>
+        <receiver android:name=".widgets.CollectorOutlineWidget2x2Provider" android:exported="true" android:label="@string/widget_collector_outline_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_outline_2x2" />
         </receiver>
         <receiver android:name=".widgets.CollectorWidget4x2Provider" android:exported="true" android:label="@string/widget_collector_4x2">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_collector_4x2" />
         </receiver>
 
-        <!-- Glyph Timer -->
-        <receiver android:name=".widgets.GlyphTimerWidget2x2Provider" android:exported="true" android:label="@string/widget_glyph_timer_2x2">
+        <!-- Glyph Timer (1x1, 2x1, 2x2) -->
+        <receiver android:name=".widgets.GlyphTimerWidget1x1Provider" android:exported="true" android:label="@string/widget_glyph_timer_1x1">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_2x2" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_1x1" />
         </receiver>
         <receiver android:name=".widgets.GlyphTimerWidget2x1Provider" android:exported="true" android:label="@string/widget_glyph_timer_2x1">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_2x1" />
         </receiver>
+        <receiver android:name=".widgets.GlyphTimerWidget2x2Provider" android:exported="true" android:label="@string/widget_glyph_timer_2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_glyph_timer_2x2" />
+        </receiver>
 
-        <!-- Clocks, Quick Look, Screen Time, Pedometer, Compass, Battery, Countdown, Photo, Media -->
+        <!-- Clocks & Date -->
         <receiver android:name=".widgets.AnalogClockWidgetProvider" android:exported="true" android:label="@string/widget_analog_clock">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_analog_clock" />
@@ -86,26 +125,80 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_digital_clock" />
         </receiver>
+        <receiver android:name=".widgets.WorldClockWidgetProvider" android:exported="true" android:label="@string/widget_world_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_world_clock" />
+        </receiver>
+        <receiver android:name=".widgets.DateWidgetProvider" android:exported="true" android:label="@string/widget_date">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_date" />
+        </receiver>
+
+        <!-- Quick Look (4x1, 2x2 card) -->
         <receiver android:name=".widgets.QuickLookWidgetProvider" android:exported="true" android:label="@string/widget_quick_look">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_quick_look" />
         </receiver>
+        <receiver android:name=".widgets.QuickLookCardWidgetProvider" android:exported="true" android:label="@string/widget_quick_look_card">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_quick_look_card" />
+        </receiver>
+
+        <!-- Screen Time (2x2, 2x1 duration, 1x1 face, 2x1 usage) -->
         <receiver android:name=".widgets.ScreenTimeWidgetProvider" android:exported="true" android:label="@string/widget_screen_time">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_screen_time" />
         </receiver>
+        <receiver android:name=".widgets.ScreenTimeDurationWidgetProvider" android:exported="true" android:label="@string/widget_screen_time_duration">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_screen_time_duration" />
+        </receiver>
+        <receiver android:name=".widgets.ScreenTimeExpressionWidgetProvider" android:exported="true" android:label="@string/widget_screen_time_expression">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_screen_time_expression" />
+        </receiver>
+        <receiver android:name=".widgets.ScreenTimeShapeWidgetProvider" android:exported="true" android:label="@string/widget_screen_time_shape">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_screen_time_shape" />
+        </receiver>
+
+        <!-- Pedometer (2x2, 2x1 steps, 2x1 progress, 2x1 streak) -->
         <receiver android:name=".widgets.PedometerWidgetProvider" android:exported="true" android:label="@string/widget_pedometer">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pedometer" />
         </receiver>
+        <receiver android:name=".widgets.PedometerDailyCountWidgetProvider" android:exported="true" android:label="@string/widget_pedometer_daily">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pedometer_daily" />
+        </receiver>
+        <receiver android:name=".widgets.PedometerProgressWidgetProvider" android:exported="true" android:label="@string/widget_pedometer_progress">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pedometer_progress" />
+        </receiver>
+        <receiver android:name=".widgets.PedometerWeeklyStreakWidgetProvider" android:exported="true" android:label="@string/widget_pedometer_weekly">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_pedometer_weekly" />
+        </receiver>
+
+        <!-- Compass & Battery -->
         <receiver android:name=".widgets.CompassWidgetProvider" android:exported="true" android:label="@string/widget_compass">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_compass" />
+        </receiver>
+        <receiver android:name=".widgets.CompassSmallWidgetProvider" android:exported="true" android:label="@string/widget_compass_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_compass_small" />
         </receiver>
         <receiver android:name=".widgets.BatteryWidgetProvider" android:exported="true" android:label="@string/widget_battery">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_battery" />
         </receiver>
+        <receiver android:name=".widgets.BatterySmallWidgetProvider" android:exported="true" android:label="@string/widget_battery_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_battery_small" />
+        </receiver>
+
+        <!-- Countdown, Photo, Media -->
         <receiver android:name=".widgets.CountdownWidgetProvider" android:exported="true" android:label="@string/widget_countdown">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_countdown" />
@@ -114,9 +207,85 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_photo" />
         </receiver>
+        <receiver android:name=".widgets.PhotoCircleWidgetProvider" android:exported="true" android:label="@string/widget_photo_circle">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_photo_circle" />
+        </receiver>
         <receiver android:name=".widgets.MediaWidgetProvider" android:exported="true" android:label="@string/widget_media">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_media" />
+        </receiver>
+
+        <!-- Breathing Break (Calm, Focus, Relax) -->
+        <receiver android:name=".widgets.BreathCalmWidgetProvider" android:exported="true" android:label="@string/widget_breath_calm">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_breath_calm" />
+        </receiver>
+        <receiver android:name=".widgets.BreathFocusWidgetProvider" android:exported="true" android:label="@string/widget_breath_focus">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_breath_focus" />
+        </receiver>
+        <receiver android:name=".widgets.BreathRelaxWidgetProvider" android:exported="true" android:label="@string/widget_breath_relax">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_breath_relax" />
+        </receiver>
+
+        <!-- Scene Music (Calm & Rest, Focus, Sleep) -->
+        <receiver android:name=".widgets.SceneMusicCalmWidgetProvider" android:exported="true" android:label="@string/widget_scene_music_calm">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_scene_music_calm" />
+        </receiver>
+        <receiver android:name=".widgets.SceneMusicFocusWidgetProvider" android:exported="true" android:label="@string/widget_scene_music_focus">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_scene_music_focus" />
+        </receiver>
+        <receiver android:name=".widgets.SceneMusicSleepWidgetProvider" android:exported="true" android:label="@string/widget_scene_music_sleep">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_scene_music_sleep" />
+        </receiver>
+
+        <!-- Weather (Sunrise/Sunset, AQI, 1x1, Circle, Combo, Square, Forecast 4x2) -->
+        <receiver android:name=".widgets.WeatherSunsetWidgetProvider" android:exported="true" android:label="@string/widget_weather_sunset">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_sunset" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherAirQualityWidgetProvider" android:exported="true" android:label="@string/widget_weather_aqi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_aqi" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherCombo1x1WidgetProvider" android:exported="true" android:label="@string/widget_weather_combo_1x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_combo_1x1" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherCircleWidgetProvider" android:exported="true" android:label="@string/widget_weather_circle">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_circle" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherComboWidgetProvider" android:exported="true" android:label="@string/widget_weather_combo">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_combo" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherSquareWidgetProvider" android:exported="true" android:label="@string/widget_weather_square">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_square" />
+        </receiver>
+        <receiver android:name=".widgets.WeatherForecastWidgetProvider" android:exported="true" android:label="@string/widget_weather_forecast">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_weather_forecast" />
+        </receiver>
+
+        <!-- Quick Settings (1x1, 2x1 Torch pill, 2x2) -->
+        <receiver android:name=".widgets.QsWidgetSmallProvider" android:exported="true" android:label="@string/widget_qs_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_qs_small" />
+        </receiver>
+        <receiver android:name=".widgets.QsWidgetMediumProvider" android:exported="true" android:label="@string/widget_qs_medium">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_qs_medium" />
+        </receiver>
+        <receiver android:name=".widgets.QsWidgetLargeProvider" android:exported="true" android:label="@string/widget_qs_large">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_qs_large" />
         </receiver>
     </application>
 </manifest>

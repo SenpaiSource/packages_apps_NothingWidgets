@@ -5,20 +5,27 @@
 package com.nothing.widgets.ui
 
 import android.app.Activity
+import android.app.DatePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
-import android.widget.Button
-import android.widget.DatePicker
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import com.nothing.widgets.NothingWidgetsApp
 import com.nothing.widgets.theme.NothingFonts
-import com.nothing.widgets.theme.NothingTheme
 import com.nothing.widgets.util.WidgetPrefs
+import com.nothing.widgets.widgets.CountdownWidgetProvider
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class CountdownConfigActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,54 +34,106 @@ class CountdownConfigActivity : Activity() {
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         }
-
-        val dark = NothingTheme.isSystemDark(this)
-        val bg = if (dark) 0xFF101113.toInt() else 0xFFF5F6F8.toInt()
-        val ink = if (dark) 0xFFF2F2F2.toInt() else 0xFF1C1C1C.toInt()
         val d = resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
-            setPadding(dp(20), dp(44), dp(20), dp(28))
-        }
-        root.addView(TextView(this).apply {
-            text = "COUNTDOWN"
-            typeface = NothingFonts.nDot55(this@CountdownConfigActivity)
-            textSize = 24f
-            setTextColor(ink)
-        })
-        val titleInput = EditText(this).apply {
-            hint = "Event title"
-            setText(WidgetPrefs.getCountdownTitle(this@CountdownConfigActivity, appWidgetId))
-            setTextColor(ink)
-        }
-        val datePicker = DatePicker(this)
         val cal = Calendar.getInstance().apply {
             timeInMillis = WidgetPrefs.getCountdownTargetMillis(this@CountdownConfigActivity, appWidgetId)
         }
-        datePicker.updateDate(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH))
+        val fmt = SimpleDateFormat("EEE, d MMM yyyy", Locale.getDefault())
+        lateinit var titleInput: EditText
 
-        root.addView(titleInput)
-        root.addView(datePicker)
-        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
-        root.addView(Button(this).apply {
-            text = "Save"
-            isAllCaps = false
-            setOnClickListener {
-                val target = Calendar.getInstance().apply {
-                    set(datePicker.year, datePicker.month, datePicker.dayOfMonth, 0, 0, 0)
-                }.timeInMillis
-                WidgetPrefs.setCountdown(this@CountdownConfigActivity, appWidgetId, titleInput.text.toString().ifBlank { "EVENT" }, target)
-                NothingWidgetsApp.refreshAllWidgets(this@CountdownConfigActivity)
-                setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-                finish()
+        WidgetConfigChrome.scaffoldWithPreview(
+            activity = this,
+            title = "Countdown",
+            primaryLabel = "Save",
+            previewProviderClass = CountdownWidgetProvider::class.java.name,
+            appWidgetId = appWidgetId,
+            onPrimary = {
+                WidgetPrefs.setCountdown(this, appWidgetId, titleInput.text.toString().ifBlank { "EVENT" }, cal.timeInMillis)
+                WidgetConfigChrome.finishOk(this, appWidgetId)
+            },
+        ) { root, p, refreshPreview ->
+            val card = WidgetConfigChrome.card(this, p)
+            titleInput = WidgetConfigChrome.textField(
+                this,
+                p,
+                "Event title",
+                WidgetPrefs.getCountdownTitle(this, appWidgetId),
+            ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(10) }
+                addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                    override fun afterTextChanged(s: Editable?) {
+                        WidgetPrefs.setCountdown(
+                            this@CountdownConfigActivity,
+                            appWidgetId,
+                            s?.toString().orEmpty().ifBlank { "EVENT" },
+                            cal.timeInMillis,
+                        )
+                        refreshPreview()
+                    }
+                })
             }
-        })
-        setContentView(ScrollView(this).apply {
-            setBackgroundColor(bg)
-            addView(root)
-        })
+            card.addView(titleInput)
+
+            // Clean date row opening a native DatePickerDialog instead of a bulky grey inline calendar
+            val dateRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = RippleDrawable(
+                    ColorStateList.valueOf(p.ripple),
+                    GradientDrawable().apply {
+                        setColor(p.tileBg)
+                        cornerRadius = 14f * d
+                    },
+                    null,
+                )
+            }
+            dateRow.addView(TextView(this).apply {
+                text = "Target date"
+                typeface = NothingFonts.geistRegular(this@CountdownConfigActivity)
+                textSize = 14.5f
+                setTextColor(p.subInk)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val dateValue = TextView(this).apply {
+                text = fmt.format(cal.time)
+                typeface = NothingFonts.geistRegular(this@CountdownConfigActivity)
+                paint.isFakeBoldText = true
+                textSize = 14.5f
+                setTextColor(p.ink)
+            }
+            dateRow.addView(dateValue)
+            dateRow.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                DatePickerDialog(
+                    this,
+                    { _, year, month, dayOfMonth ->
+                        cal.set(year, month, dayOfMonth, 0, 0, 0)
+                        dateValue.text = fmt.format(cal.time)
+                        WidgetPrefs.setCountdown(
+                            this,
+                            appWidgetId,
+                            titleInput.text.toString().ifBlank { "EVENT" },
+                            cal.timeInMillis,
+                        )
+                        refreshPreview()
+                        NothingWidgetsApp.refreshAllWidgets(this)
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH),
+                ).show()
+            }
+            card.addView(dateRow)
+            root.addView(card)
+
+            WidgetSettingsActivity.addThemeCard(this, root, appWidgetId, onStyleChanged = refreshPreview)
+        }
     }
 }
