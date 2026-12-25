@@ -85,6 +85,8 @@ class AwayTimeSettingsActivity : Activity() {
         card.addView(group)
         root.addView(card)
 
+        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
+
         root.addView(Button(this).apply {
             text = "Open Usage Access Settings"
             isAllCaps = false

@@ -12,6 +12,7 @@ import android.widget.Button
 import android.widget.DatePicker
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.nothing.widgets.NothingWidgetsApp
 import com.nothing.widgets.theme.NothingFonts
@@ -57,6 +58,7 @@ class CountdownConfigActivity : Activity() {
 
         root.addView(titleInput)
         root.addView(datePicker)
+        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
         root.addView(Button(this).apply {
             text = "Save"
             isAllCaps = false
@@ -70,6 +72,9 @@ class CountdownConfigActivity : Activity() {
                 finish()
             }
         })
-        setContentView(root)
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(bg)
+            addView(root)
+        })
     }
 }

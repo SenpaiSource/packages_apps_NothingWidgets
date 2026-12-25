@@ -94,6 +94,8 @@ class CollectorConfigActivity : Activity() {
         card.addView(group)
         root.addView(card)
 
+        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
+
         root.addView(Button(this).apply {
             text = "Pick Photos / Stickers"
             isAllCaps = false

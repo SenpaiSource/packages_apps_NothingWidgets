@@ -26,6 +26,28 @@ enum class WidgetThemeMode(val id: String, val label: String) {
     }
 }
 
+enum class WidgetStyleMode(val id: String, val label: String) {
+    TRANSLUCENT("translucent", "Translucent"),
+    CLASSIC("classic", "Classic"),
+    DYNAMIC("dynamic", "Dynamic");
+
+    companion object {
+        fun fromId(id: String?): WidgetStyleMode =
+            entries.firstOrNull { it.id == id } ?: TRANSLUCENT
+    }
+}
+
+enum class WidgetAccentMode(val id: String, val label: String, val color: Int) {
+    MONO("mono", "Mono", 0xFF4B4E57.toInt()),
+    RED("red", "Red", 0xFFD71921.toInt()),
+    BLUE("blue", "Blue", 0xFF4C94EB.toInt());
+
+    companion object {
+        fun fromId(id: String?): WidgetAccentMode =
+            entries.firstOrNull { it.id == id } ?: RED
+    }
+}
+
 /**
  * Exact Nothing OS 5.0 color tokens extracted from NothingCardLab (FroggerPro).
  */
@@ -58,14 +80,69 @@ object NothingTheme {
     }
 
     fun resolve(context: Context, appWidgetId: Int = -1): NothingPalette {
-        val mode = WidgetPrefs.getThemeMode(context, appWidgetId)
-        val sysDark = isSystemDark(context)
-        return when (mode) {
-            WidgetThemeMode.LUCENT -> lucentPalette(sysDark)
-            WidgetThemeMode.DARK -> darkPalette()
-            WidgetThemeMode.LIGHT -> lightPalette()
-            WidgetThemeMode.SYSTEM -> if (sysDark) darkPalette() else lightPalette()
+        val style = WidgetPrefs.getStyleMode(context, appWidgetId)
+        val dark = WidgetPrefs.isDarkTheme(context, appWidgetId)
+        val accent = WidgetPrefs.getAccentMode(context, appWidgetId)
+        val wallSeed = if (style == WidgetStyleMode.DYNAMIC) {
+            runCatching {
+                val wm = android.app.WallpaperManager.getInstance(context)
+                wm.getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)?.primaryColor?.toArgb()
+            }.getOrNull()
+        } else {
+            null
         }
+        return resolveFor(style, dark, accent, wallSeed)
+    }
+
+    fun resolveFor(
+        style: WidgetStyleMode,
+        dark: Boolean,
+        accent: WidgetAccentMode,
+        wallpaperSeedColor: Int? = null,
+    ): NothingPalette {
+        val base = when (style) {
+            WidgetStyleMode.TRANSLUCENT -> lucentPalette(dark)
+            WidgetStyleMode.CLASSIC -> if (dark) darkPalette() else lightPalette()
+            WidgetStyleMode.DYNAMIC -> dynamicPalette(dark, wallpaperSeedColor)
+        }
+        val aRed = when (accent) {
+            WidgetAccentMode.MONO -> if (dark) 0xFFE5E7EB.toInt() else 0xFF27282D.toInt()
+            WidgetAccentMode.RED -> NOTHING_RED
+            WidgetAccentMode.BLUE -> NOTHING_BLUE
+        }
+        val aBlue = when (accent) {
+            WidgetAccentMode.MONO -> if (dark) 0xFFD1D5DB.toInt() else 0xFF3F4148.toInt()
+            WidgetAccentMode.RED -> NOTHING_RED
+            WidgetAccentMode.BLUE -> NOTHING_BLUE
+        }
+        val aYellow = when (accent) {
+            WidgetAccentMode.MONO -> if (dark) 0xFFF3F4F6.toInt() else 0xFF1F2024.toInt()
+            WidgetAccentMode.RED -> NOTHING_RED
+            WidgetAccentMode.BLUE -> NOTHING_BLUE
+        }
+        return base.copy(accentRed = aRed, accentBlue = aBlue, accentYellow = aYellow)
+    }
+
+    private fun dynamicPalette(dark: Boolean, seed: Int?): NothingPalette {
+        val hsv = FloatArray(3)
+        if (seed != null) {
+            Color.colorToHSV(seed, hsv)
+            hsv[1] = hsv[1].coerceIn(0.16f, 0.42f)
+            hsv[2] = if (dark) 0.17f else 0.93f
+        } else {
+            hsv[0] = 215f
+            hsv[1] = if (dark) 0.24f else 0.16f
+            hsv[2] = if (dark) 0.17f else 0.93f
+        }
+        val baseRgb = Color.HSVToColor(hsv) and 0x00FFFFFF
+        val backdrop = ((if (dark) 0xB8 else 0xC4) shl 24) or baseRgb
+        val base = if (dark) lucentPalette(true) else lucentPalette(false)
+        return base.copy(
+            isLucent = true,
+            containerBackdrop = backdrop,
+            sheenTop = if (dark) 0x26FFFFFF else 0x55FFFFFF,
+            borderTop = if (dark) 0x52FFFFFF else 0xAAFFFFFF.toInt(),
+        )
     }
 
     private fun lucentPalette(dark: Boolean): NothingPalette {

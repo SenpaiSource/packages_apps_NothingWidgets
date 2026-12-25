@@ -6,12 +6,18 @@ package com.nothing.widgets.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nothing.widgets.theme.NothingTheme
+import com.nothing.widgets.theme.WidgetAccentMode
+import com.nothing.widgets.theme.WidgetStyleMode
 import com.nothing.widgets.theme.WidgetThemeMode
 
 object WidgetPrefs {
     private const val PREF_NAME = "nothing_widgets_prefs"
 
     private const val KEY_GLOBAL_THEME = "global_theme_mode"
+    private const val KEY_GLOBAL_STYLE = "global_style_mode"
+    private const val KEY_GLOBAL_DARK = "global_dark_theme"
+    private const val KEY_GLOBAL_ACCENT = "global_accent_mode"
     private const val KEY_AWAY_COLOR_MODE = "away_color_mode"
     private const val KEY_STEP_GOAL = "pedometer_step_goal"
     private const val KEY_STEP_BASELINE_DAY = "pedometer_baseline_day"
@@ -41,6 +47,81 @@ object WidgetPrefs {
         val editor = prefs(context).edit()
         if (mode == null) editor.remove("widget_theme_$appWidgetId")
         else editor.putString("widget_theme_$appWidgetId", mode.id)
+        editor.apply()
+    }
+
+    // Style (Translucent / Classic / Dynamic)
+    fun getGlobalStyleMode(context: Context): WidgetStyleMode =
+        WidgetStyleMode.fromId(prefs(context).getString(KEY_GLOBAL_STYLE, WidgetStyleMode.TRANSLUCENT.id))
+
+    fun setGlobalStyleMode(context: Context, mode: WidgetStyleMode) {
+        prefs(context).edit().putString(KEY_GLOBAL_STYLE, mode.id).apply()
+    }
+
+    fun getStyleMode(context: Context, appWidgetId: Int): WidgetStyleMode {
+        if (appWidgetId > 0) {
+            val override = prefs(context).getString("widget_style_$appWidgetId", null)
+            if (override != null) return WidgetStyleMode.fromId(override)
+        }
+        return getGlobalStyleMode(context)
+    }
+
+    fun setWidgetStyleMode(context: Context, appWidgetId: Int, mode: WidgetStyleMode?) {
+        val editor = prefs(context).edit()
+        if (mode == null) editor.remove("widget_style_$appWidgetId")
+        else editor.putString("widget_style_$appWidgetId", mode.id)
+        editor.apply()
+    }
+
+    // Dark theme polarity
+    fun isGlobalDarkTheme(context: Context): Boolean {
+        val p = prefs(context)
+        return if (p.contains(KEY_GLOBAL_DARK)) {
+            p.getBoolean(KEY_GLOBAL_DARK, NothingTheme.isSystemDark(context))
+        } else {
+            NothingTheme.isSystemDark(context)
+        }
+    }
+
+    fun setGlobalDarkTheme(context: Context, dark: Boolean) {
+        prefs(context).edit().putBoolean(KEY_GLOBAL_DARK, dark).apply()
+    }
+
+    fun isDarkTheme(context: Context, appWidgetId: Int): Boolean {
+        val p = prefs(context)
+        if (appWidgetId > 0 && p.contains("widget_dark_$appWidgetId")) {
+            return p.getBoolean("widget_dark_$appWidgetId", isGlobalDarkTheme(context))
+        }
+        return isGlobalDarkTheme(context)
+    }
+
+    fun setWidgetDarkTheme(context: Context, appWidgetId: Int, dark: Boolean?) {
+        val editor = prefs(context).edit()
+        if (dark == null) editor.remove("widget_dark_$appWidgetId")
+        else editor.putBoolean("widget_dark_$appWidgetId", dark)
+        editor.apply()
+    }
+
+    // Accent color (Mono / Red / Blue)
+    fun getGlobalAccentMode(context: Context): WidgetAccentMode =
+        WidgetAccentMode.fromId(prefs(context).getString(KEY_GLOBAL_ACCENT, WidgetAccentMode.RED.id))
+
+    fun setGlobalAccentMode(context: Context, mode: WidgetAccentMode) {
+        prefs(context).edit().putString(KEY_GLOBAL_ACCENT, mode.id).apply()
+    }
+
+    fun getAccentMode(context: Context, appWidgetId: Int): WidgetAccentMode {
+        if (appWidgetId > 0) {
+            val override = prefs(context).getString("widget_accent_$appWidgetId", null)
+            if (override != null) return WidgetAccentMode.fromId(override)
+        }
+        return getGlobalAccentMode(context)
+    }
+
+    fun setWidgetAccentMode(context: Context, appWidgetId: Int, mode: WidgetAccentMode?) {
+        val editor = prefs(context).edit()
+        if (mode == null) editor.remove("widget_accent_$appWidgetId")
+        else editor.putString("widget_accent_$appWidgetId", mode.id)
         editor.apply()
     }
 

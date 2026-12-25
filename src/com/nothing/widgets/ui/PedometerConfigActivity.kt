@@ -62,6 +62,7 @@ class PedometerConfigActivity : Activity() {
             setTextColor(ink)
         }
         root.addView(goalInput)
+        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
         root.addView(Button(this).apply {
             text = "Save Goal"
             isAllCaps = false

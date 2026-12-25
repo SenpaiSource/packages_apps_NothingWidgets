@@ -54,6 +54,7 @@ class PhotoConfigActivity : Activity() {
             }
         }
         root.addView(circleCheck)
+        WidgetSettingsActivity.addThemeCard(this, root, appWidgetId)
         root.addView(Button(this).apply {
             text = "Choose Photo"
             isAllCaps = false
