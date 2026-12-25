@@ -22,8 +22,10 @@ class PhotoConfigActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setResult(RESULT_CANCELED)
         appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+        }
 
         val dark = NothingTheme.isSystemDark(this)
         val bg = if (dark) 0xFF101113.toInt() else 0xFFF5F6F8.toInt()
@@ -48,6 +50,7 @@ class PhotoConfigActivity : Activity() {
             isChecked = WidgetPrefs.isPhotoCircle(this@PhotoConfigActivity, appWidgetId)
             setOnCheckedChangeListener { _, isChecked ->
                 WidgetPrefs.setPhotoCircle(this@PhotoConfigActivity, appWidgetId, isChecked)
+                NothingWidgetsApp.refreshAllWidgets(this@PhotoConfigActivity)
             }
         }
         root.addView(circleCheck)

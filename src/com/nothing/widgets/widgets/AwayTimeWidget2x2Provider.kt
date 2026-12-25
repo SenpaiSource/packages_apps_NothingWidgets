@@ -26,8 +26,8 @@ import kotlin.math.min
  * 1:1 port of Nothing OS 5.0 Away Time 2x2 widget (AwayTimeBarView geometry & NType82 typography).
  */
 class AwayTimeWidget2x2Provider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)
@@ -125,12 +125,19 @@ class AwayTimeWidget2x2Provider : BaseNothingWidgetProvider() {
                 typeface = NothingFonts.nTypeRegular(context)
                 textSize = minSide * (if (isWide) 0.21f else 0.175f)
             }
+            val totalText = AwayTimeTracker.formatDuration(summary.totalAwayMillis)
+            val rightVal = if (isWide) AwayTimeTracker.formatDuration(summary.longestSessionMillis) else ""
+            val colMaxW = (w - padH * 2f) * (if (isWide) 0.46f else 0.88f)
+            val maxMeasured = max(valuePaint.measureText(totalText), if (isWide) valuePaint.measureText(rightVal) else 0f)
+            if (maxMeasured > colMaxW && maxMeasured > 0f) {
+                valuePaint.textSize *= colMaxW / maxMeasured
+            }
 
             val bottomBaseline = h - padV - minSide * 0.01f
             val labelBaseline = bottomBaseline - valuePaint.textSize * 1.05f
             canvas.drawText("Away", padH, labelBaseline, labelPaint)
             canvas.drawText(
-                AwayTimeTracker.formatDuration(summary.totalAwayMillis),
+                totalText,
                 padH,
                 bottomBaseline,
                 valuePaint,
@@ -139,7 +146,6 @@ class AwayTimeWidget2x2Provider : BaseNothingWidgetProvider() {
             if (isWide) {
                 // Right-aligned longest uninterrupted away streak on 4x2
                 val rightLabel = "Longest"
-                val rightVal = AwayTimeTracker.formatDuration(summary.longestSessionMillis)
                 labelPaint.textAlign = Paint.Align.RIGHT
                 valuePaint.textAlign = Paint.Align.RIGHT
                 canvas.drawText(rightLabel, w - padH, labelBaseline, labelPaint)

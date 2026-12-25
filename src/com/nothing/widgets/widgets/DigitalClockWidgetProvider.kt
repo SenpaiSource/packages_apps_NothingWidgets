@@ -24,8 +24,8 @@ import kotlin.math.min
  * Tapping opens Google Clock / AOSP DeskClock.
  */
 class DigitalClockWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 340
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 250
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)
@@ -55,10 +55,17 @@ class DigitalClockWidgetProvider : BaseNothingWidgetProvider() {
             )
 
             val pad = minSide * 0.11f
+            val isWide = w > h * 1.4f
+            val divX = w * 0.58f
+            val leftMaxW = (if (isWide) divX - pad * 1.5f else w - pad * 2f).coerceAtLeast(40f)
             val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.textPrimary
                 typeface = NothingFonts.nDot55(context)
                 textSize = minSide * 0.36f
+            }
+            val measuredLocal = timePaint.measureText(localTime)
+            if (measuredLocal > leftMaxW && measuredLocal > 0f) {
+                timePaint.textSize *= leftMaxW / measuredLocal
             }
             val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.textSecondary
@@ -69,16 +76,16 @@ class DigitalClockWidgetProvider : BaseNothingWidgetProvider() {
             canvas.drawText(localDate, pad, pad + subPaint.textSize, subPaint)
             canvas.drawText(localTime, pad, h - pad - minSide * 0.04f, timePaint)
 
-            if (w > h * 1.4f) {
+            if (isWide) {
                 // World clock column on the right
                 val divPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = palette.containerTertiary
                     strokeWidth = 2f
                 }
-                val divX = w * 0.58f
                 canvas.drawLine(divX, pad, divX, h - pad, divPaint)
 
                 val rightX = divX + pad * 0.8f
+                val rightMaxW = (w - rightX - pad).coerceAtLeast(40f)
                 val cityPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = palette.accentRed
                     typeface = NothingFonts.nDot57(context)
@@ -88,6 +95,10 @@ class DigitalClockWidgetProvider : BaseNothingWidgetProvider() {
                     color = palette.textPrimary
                     typeface = NothingFonts.nTypeRegular(context)
                     textSize = minSide * 0.24f
+                }
+                val measuredWorld = worldPaint.measureText(worldTime)
+                if (measuredWorld > rightMaxW && measuredWorld > 0f) {
+                    worldPaint.textSize *= rightMaxW / measuredWorld
                 }
                 canvas.drawText(worldCity.uppercase(), rightX, pad + cityPaint.textSize, cityPaint)
                 canvas.drawText(worldTime, rightX, h - pad - minSide * 0.06f, worldPaint)

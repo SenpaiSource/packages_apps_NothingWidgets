@@ -25,8 +25,8 @@ import kotlin.math.min
  * Tapping opens Google Calendar / AOSP Calendar.
  */
 class QuickLookWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 340
-    override val defaultHeightDp = 120
+    override val defaultWidthDp = 250
+    override val defaultHeightDp = 90
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)
@@ -68,10 +68,16 @@ class QuickLookWidgetProvider : BaseNothingWidgetProvider() {
                 textSize = minSide * 0.135f
             }
 
+            val maxW = (w - padH * 2f).coerceAtLeast(40f)
+            val clippedDate = TextUtils.ellipsize(
+                dateStr,
+                android.text.TextPaint(datePaint),
+                maxW,
+                TextUtils.TruncateAt.END,
+            ).toString()
             canvas.drawText(dayStr, padH, padV + dayPaint.textSize, dayPaint)
-            canvas.drawText(dateStr, padH, padV + dayPaint.textSize + datePaint.textSize * 1.15f, datePaint)
+            canvas.drawText(clippedDate, padH, padV + dayPaint.textSize + datePaint.textSize * 1.15f, datePaint)
 
-            val maxW = w - padH * 2f
             val eventLabel = nextEvent ?: "No upcoming events"
             val clipped = TextUtils.ellipsize(
                 eventLabel,

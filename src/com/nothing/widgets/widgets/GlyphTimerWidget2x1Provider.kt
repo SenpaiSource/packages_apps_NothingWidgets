@@ -20,8 +20,8 @@ import kotlin.math.min
  * 1:1 compact 2x1 Glyph Timer pill widget.
  */
 class GlyphTimerWidget2x1Provider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 82
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 50
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)
@@ -51,14 +51,21 @@ class GlyphTimerWidget2x1Provider : BaseNothingWidgetProvider() {
             }
             canvas.drawCircle(pad + dotR, h / 2f, dotR, dotPaint)
 
+            val timeText = GlyphTimerService.formatTime(remaining)
+            val textX = pad + dotR * 2.8f
+            val maxTextW = (w - textX - pad).coerceAtLeast(30f)
             val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.textPrimary
                 typeface = NothingFonts.geistMono(context)
                 textSize = h * 0.36f
             }
+            val measured = timePaint.measureText(timeText)
+            if (measured > maxTextW && measured > 0f) {
+                timePaint.textSize *= maxTextW / measured
+            }
             val fm = timePaint.fontMetrics
             val baseY = h / 2f - (fm.ascent + fm.descent) / 2f
-            canvas.drawText(GlyphTimerService.formatTime(remaining), pad + dotR * 2.8f, baseY, timePaint)
+            canvas.drawText(timeText, textX, baseY, timePaint)
 
             // Progress bar along bottom edge
             val frac = (remaining.toFloat() / total.toFloat()).coerceIn(0f, 1f)

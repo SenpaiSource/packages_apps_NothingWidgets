@@ -8,17 +8,20 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Bundle
+import android.util.SizeF
 import android.widget.RemoteViews
 import com.nothing.widgets.R
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 abstract class BaseNothingWidgetProvider : AppWidgetProvider() {
 
-    protected open val defaultWidthDp: Int = 180
-    protected open val defaultHeightDp: Int = 180
+    protected open val defaultWidthDp: Int = 110
+    protected open val defaultHeightDp: Int = 110
 
     override fun onUpdate(
         context: Context,
@@ -40,22 +43,87 @@ abstract class BaseNothingWidgetProvider : AppWidgetProvider() {
         updateWidget(context, appWidgetManager, appWidgetId)
     }
 
+    protected fun sizeForDp(
+        context: Context,
+        wDp: Float,
+        hDp: Float,
+        maxSide: Int = 840,
+    ): Pair<Int, Int> {
+        val safeW = wDp.coerceAtLeast(40f)
+        val safeH = hDp.coerceAtLeast(40f)
+        val density = context.resources.displayMetrics.density
+        val scale = density.coerceIn(1.5f, 2.5f)
+        var rawW = safeW * scale
+        var rawH = safeH * scale
+        val largest = max(rawW, rawH)
+        if (largest > maxSide) {
+            val factor = maxSide.toFloat() / largest
+            rawW *= factor
+            rawH *= factor
+        }
+        return rawW.roundToInt().coerceAtLeast(80) to rawH.roundToInt().coerceAtLeast(80)
+    }
+
+    protected fun getHostSizes(
+        context: Context,
+        mgr: AppWidgetManager,
+        appWidgetId: Int,
+    ): List<SizeF> {
+        val opts = mgr.getAppWidgetOptions(appWidgetId)
+        val sizes = opts.getParcelableArrayList(
+            AppWidgetManager.OPTION_APPWIDGET_SIZES,
+            SizeF::class.java,
+        )?.filter { it.width > 10f && it.height > 10f }.orEmpty()
+        if (sizes.isNotEmpty()) {
+            return sizes.distinctBy { "${it.width.roundToInt()}x${it.height.roundToInt()}" }.take(4)
+        }
+        val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val wDp = if (isLandscape) {
+            (if (maxW > 0) maxW else minW).takeIf { it > 0 } ?: defaultWidthDp
+        } else {
+            (if (minW > 0) minW else maxW).takeIf { it > 0 } ?: defaultWidthDp
+        }
+        val hDp = if (isLandscape) {
+            (if (minH > 0) minH else maxH).takeIf { it > 0 } ?: defaultHeightDp
+        } else {
+            (if (maxH > 0) maxH else minH).takeIf { it > 0 } ?: defaultHeightDp
+        }
+        return listOf(SizeF(wDp.toFloat(), hDp.toFloat()))
+    }
+
     protected fun resolveSizePx(
         context: Context,
         mgr: AppWidgetManager,
         appWidgetId: Int,
     ): Pair<Int, Int> {
-        val opts = mgr.getAppWidgetOptions(appWidgetId)
-        val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, defaultWidthDp)
-            .coerceAtLeast(defaultWidthDp / 2)
-        val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, defaultHeightDp)
-            .coerceAtLeast(defaultHeightDp / 2)
-        val density = context.resources.displayMetrics.density
-        // Render at 2x dp (capped at 960px) for crisp HiDPI typography & safe RemoteViews IPC size
-        val scale = density.coerceIn(2.0f, 3.0f)
-        val wPx = (wDp * scale).roundToInt().coerceIn(180, 960)
-        val hPx = (hDp * scale).roundToInt().coerceIn(120, 960)
-        return wPx to hPx
+        val s = getHostSizes(context, mgr, appWidgetId).first()
+        return sizeForDp(context, s.width, s.height)
+    }
+
+    protected fun updateWithSizedRemoteViews(
+        context: Context,
+        mgr: AppWidgetManager,
+        appWidgetId: Int,
+        buildViews: (Int, Int) -> RemoteViews,
+    ) {
+        val sizes = getHostSizes(context, mgr, appWidgetId)
+        val maxSide = if (sizes.size > 1) 720 else 840
+        val rv = if (sizes.size > 1) {
+            val map = LinkedHashMap<SizeF, RemoteViews>(sizes.size)
+            for (size in sizes) {
+                val (w, h) = sizeForDp(context, size.width, size.height, maxSide)
+                map[size] = buildViews(w, h)
+            }
+            RemoteViews(map)
+        } else {
+            val (w, h) = sizeForDp(context, sizes[0].width, sizes[0].height, maxSide)
+            buildViews(w, h)
+        }
+        mgr.updateAppWidget(appWidgetId, rv)
     }
 
     protected fun renderToRemoteViews(
@@ -65,16 +133,17 @@ abstract class BaseNothingWidgetProvider : AppWidgetProvider() {
         clickPendingIntent: PendingIntent?,
         draw: (Canvas, Int, Int) -> Unit,
     ) {
-        val (w, h) = resolveSizePx(context, mgr, appWidgetId)
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        draw(canvas, w, h)
-        val rv = RemoteViews(context.packageName, R.layout.widget_canvas_root)
-        rv.setImageViewBitmap(R.id.widget_canvas_image, bitmap)
-        if (clickPendingIntent != null) {
-            rv.setOnClickPendingIntent(R.id.widget_canvas_root, clickPendingIntent)
+        updateWithSizedRemoteViews(context, mgr, appWidgetId) { w, h ->
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            draw(canvas, w, h)
+            RemoteViews(context.packageName, R.layout.widget_canvas_root).apply {
+                setImageViewBitmap(R.id.widget_canvas_image, bitmap)
+                if (clickPendingIntent != null) {
+                    setOnClickPendingIntent(R.id.widget_canvas_root, clickPendingIntent)
+                }
+            }
         }
-        mgr.updateAppWidget(appWidgetId, rv)
     }
 
     abstract fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int)

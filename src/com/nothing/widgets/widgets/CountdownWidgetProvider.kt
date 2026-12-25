@@ -21,8 +21,8 @@ import kotlin.math.min
  * 1:1 Nothing OS 5.0 Countdown widget (NDot-55 days remaining + NType82 title).
  */
 class CountdownWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)

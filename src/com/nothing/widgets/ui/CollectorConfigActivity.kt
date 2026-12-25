@@ -28,8 +28,10 @@ class CollectorConfigActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setResult(RESULT_CANCELED)
         appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+        }
 
         val dark = NothingTheme.isSystemDark(this)
         val bg = if (dark) 0xFF101113.toInt() else 0xFFF5F6F8.toInt()
@@ -87,6 +89,7 @@ class CollectorConfigActivity : Activity() {
         group.setOnCheckedChangeListener { rg, id ->
             val key = rg.findViewById<RadioButton>(id)?.tag as? String ?: return@setOnCheckedChangeListener
             WidgetPrefs.setCollectorStyle(this, appWidgetId, key)
+            NothingWidgetsApp.refreshAllWidgets(this)
         }
         card.addView(group)
         root.addView(card)
@@ -146,6 +149,7 @@ class CollectorConfigActivity : Activity() {
         if (uris.isNotEmpty()) {
             WidgetPrefs.setCollectorUris(this, appWidgetId, uris)
             countLabel.text = "${uris.size} items selected"
+            NothingWidgetsApp.refreshAllWidgets(this)
         }
     }
 

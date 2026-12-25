@@ -20,8 +20,8 @@ import kotlin.math.sin
  * Tapping opens Google Clock / AOSP DeskClock.
  */
 class AnalogClockWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)

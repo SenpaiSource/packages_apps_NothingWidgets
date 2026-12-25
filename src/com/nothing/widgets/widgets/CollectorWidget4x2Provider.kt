@@ -13,8 +13,8 @@ import com.nothing.widgets.util.AppIntentResolver
 import com.nothing.widgets.util.WidgetPrefs
 
 class CollectorWidget4x2Provider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 340
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 250
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)

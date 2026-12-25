@@ -6,6 +6,8 @@ package com.nothing.widgets.ui
 
 import android.Manifest
 import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -27,8 +29,12 @@ import java.util.Locale
 class PedometerConfigActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+        }
         if (checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 1)
+            requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), REQ_ACTIVITY)
         } else {
             sampleStepCounter()
         }
@@ -63,10 +69,25 @@ class PedometerConfigActivity : Activity() {
                 val g = goalInput.text.toString().toIntOrNull() ?: 6000
                 WidgetPrefs.setStepGoal(this@PedometerConfigActivity, g)
                 NothingWidgetsApp.refreshAllWidgets(this@PedometerConfigActivity)
+                if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+                }
                 finish()
             }
         })
         setContentView(root)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_ACTIVITY && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            sampleStepCounter()
+            NothingWidgetsApp.refreshAllWidgets(this)
+        }
     }
 
     private fun sampleStepCounter() {
@@ -84,5 +105,9 @@ class PedometerConfigActivity : Activity() {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+
+    companion object {
+        private const val REQ_ACTIVITY = 1
     }
 }

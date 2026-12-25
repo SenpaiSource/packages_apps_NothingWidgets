@@ -26,8 +26,8 @@ import kotlin.math.sin
  * with dot-matrix battery rings. Tapping opens Android Battery Settings.
  */
 class BatteryWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 340
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 250
+    override val defaultHeightDp = 110
 
     data class DeviceBattery(val name: String, val level: Int, val charging: Boolean)
 
@@ -81,11 +81,17 @@ class BatteryWidgetProvider : BaseNothingWidgetProvider() {
                 val pctPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = palette.textPrimary
                     typeface = NothingFonts.nDot55(context)
-                    textSize = ringR * 0.62f
+                    textSize = ringR * 0.46f
                     textAlign = Paint.Align.CENTER
                 }
+                val pctText = "${dev.level}%"
+                val maxPctW = ringR * 1.45f
+                val measuredPct = pctPaint.measureText(pctText)
+                if (measuredPct > maxPctW && measuredPct > 0f) {
+                    pctPaint.textSize *= maxPctW / measuredPct
+                }
                 val fm = pctPaint.fontMetrics
-                canvas.drawText("${dev.level}%", cx, cy - (fm.ascent + fm.descent) / 2f, pctPaint)
+                canvas.drawText(pctText, cx, cy - (fm.ascent + fm.descent) / 2f, pctPaint)
 
                 val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = palette.textSecondary

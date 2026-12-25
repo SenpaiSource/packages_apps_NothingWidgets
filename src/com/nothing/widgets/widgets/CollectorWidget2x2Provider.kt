@@ -29,8 +29,8 @@ import kotlin.math.min
  * Tapping cycles through collected items; tapping when empty opens the photo picker/configurator.
  */
 class CollectorWidget2x2Provider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)

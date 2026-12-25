@@ -28,8 +28,8 @@ import kotlin.math.sin
  * 1:1 Nothing OS 5.0 Compass widget with red North pip and tap-to-sample heading.
  */
 class CompassWidgetProvider : BaseNothingWidgetProvider() {
-    override val defaultWidthDp = 170
-    override val defaultHeightDp = 170
+    override val defaultWidthDp = 110
+    override val defaultHeightDp = 110
 
     override fun updateWidget(context: Context, mgr: AppWidgetManager, appWidgetId: Int) {
         val palette = NothingTheme.resolve(context, appWidgetId)
